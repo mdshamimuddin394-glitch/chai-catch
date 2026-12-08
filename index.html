@@ -1,55 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chai Catch</title>
+<title>চা ঘর - Cha Ghor</title>
 <style>
-body{margin:0;background:#0f172a;color:white;font-family:sans-serif;text-align:center}
-h1{color:#facc15}
-#game{width:90%;max-width:400px;height:500px;background:#1e293b;margin:auto;position:relative;overflow:hidden;border-radius:15px;border:3px solid #facc15}
-#cup{width:70px;height:50px;background:#facc15;position:absolute;bottom:10px;left:150px;border-radius:0 0 20px 20px;text-align:center;line-height:50px;font-size:30px}
-.fall{position:absolute;font-size:35px;top:-40px}
-button{background:#facc15;border:none;padding:12px 25px;font-size:18px;border-radius:10px;font-weight:bold}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#FFF7ED;color:#3E2A1A;font-family:sans-serif}
+header{background:#7C2D12;color:white;padding:25px;text-align:center}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
+.card{background:white;padding:18px;border-radius:16px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+.voice{background:#7C2D12;color:white;margin:15px;border-radius:20px;padding:25px;text-align:center}
+.voice button{background:#FDBA74;border:none;padding:14px 28px;border-radius:50px;font-size:18px;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>☕ Chai Catch</h1>
-<p>Made in Fenchuganj, Sylhet - By SHTV24</p>
-<div id="score">Score: 0 | Lives: 3</div>
-<div id="game"><div id="cup">☕</div></div><br>
-<button onclick="startGame()">▶ Start Game</button>
-<p>Move: Touch / Arrow Keys</p>
-<script>
-let score=0,lives=3,playing=false,cupX=150;
-let cup=document.getElementById('cup');
-let game=document.getElementById('game');
-document.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft'&&cupX>0)cupX-=20;
- if(e.key==='ArrowRight'&&cupX<320)cupX+=20;
- cup.style.left=cupX+'px';
-});
-game.addEventListener('touchmove',e=>{
- let r=game.getBoundingClientRect();
- cupX=e.touches[0].clientX-r.left-35;
- cup.style.left=cupX+'px';
-});
-function startGame(){score=0;lives=3;playing=true;document.getElementById('score').innerText='Score: 0 | Lives: 3';spawn();}
-function spawn(){
- if(!playing)return;
- let el=document.createElement('div');
- el.className='fall'; el.innerText=Math.random()>0.2?'☕':'💣';
- el.style.left=Math.random()*340+'px';
- game.appendChild(el);
- let y=-40;
- let fall=setInterval(()=>{
-  y+=4; el.style.top=y+'px';
-  if(y>430){clearInterval(fall); el.remove(); if(el.innerText==='☕'){lives--; update(); if(lives<=0){playing=false;alert('Game Over! Score: '+score);}}}
-  if(y>420&&y<470&&Math.abs(parseInt(el.style.left)-cupX)<40){clearInterval(fall); el.remove(); if(el.innerText==='☕'){score+=10;}else{lives--;} update(); if(lives<=0){playing=false;alert('Game Over! Score: '+score);}}
- },20);
- setTimeout(spawn,900);
-}
-function update(){document.getElementById('score').innerText='Score: '+score+' | Lives: '+lives;}
-</script>
+<header><h1>🍵 চা ঘর - Cha Ghor</h1><p>বাংলায় কথা কইয়া চা অর্ডার করেন</p></header>
+<div class="menu">
+<div class="card"><h3>🥛 দুধ চা</h3><p>স্পেশাল দুধ চা</p><b>২০ টাকা</b></div>
+<div class="card"><h3>🍷 রং চা</h3><p>কড়া লিকার</p><b>১০ টাকা</b></div>
+<div class="card"><h3>🍋 লেবু চা</h3><p>টক-মিষ্টি</p><b>১৫ টাকা</b></div>
+<div class="card"><h3>☕ মালাই চা</h3><p>স্পেশাল মালাই</p><b>৩০ টাকা</b></div>
+</div>
+<div class="voice"><h2>🎙️ ভয়েসে অর্ডার করেন</h2><p>বলুন: "দুধ চা ২০ টাকা"</p><button>🎤 কথা কইয়া অর্ডার করেন</button><p>Powered by Twilio Voice + SMS</p></div>
 </body>
 </html>
