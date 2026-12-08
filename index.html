@@ -3,25 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>চা ঘর - Cha Ghor</title>
+<title>Chai Catch - Cha Ghor</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#FFF7ED;color:#3E2A1A;font-family:sans-serif}
-header{background:#7C2D12;color:white;padding:25px;text-align:center}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
-.card{background:white;padding:18px;border-radius:16px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.08)}
-.voice{background:#7C2D12;color:white;margin:15px;border-radius:20px;padding:25px;text-align:center}
-.voice button{background:#FDBA74;border:none;padding:14px 28px;border-radius:50px;font-size:18px;font-weight:bold}
+body{background:#FFF7ED;font-family:sans-serif;text-align:center}
+.top{background:#1E7A34;color:#fff;padding:16px}
+.top h1{font-size:34px}
+.top a{color:#fff;text-decoration:none;font-weight:bold}
+.wa{background:#25D366;color:#fff;padding:10px 22px;border-radius:30px;display:inline-block;text-decoration:none;font-weight:bold;margin-top:8px}
+#game{position:relative;width:100%;max-width:420px;height:480px;background:#1a1a2e;margin:12px auto;border-radius:15px;overflow:hidden;touch-action:none}
+#bar{display:flex;justify-content:space-between;color:#fff;padding:10px 12px;font-size:17px;font-weight:bold}
+#cup{position:absolute;bottom:8px;left:170px;font-size:55px;line-height:1}
+.fall{position:absolute;font-size:36px;line-height:1}
+#start{background:#FF8C00;color:#fff;border:none;padding:14px 32px;border-radius:30px;font-size:20px;font-weight:bold;margin:8px}
+.ctrl button{background:#1E7A34;color:#fff;border:none;padding:14px 32px;border-radius:50%;font-size:26px;margin:5px}
+.info{background:#fff;margin:12px;border-radius:15px;padding:15px;text-align:left;line-height:1.8}
 </style>
 </head>
 <body>
-<header><h1>🍵 চা ঘর - Cha Ghor</h1><p>বাংলায় কথা কইয়া চা অর্ডার করেন</p></header>
-<div class="menu">
-<div class="card"><h3>🥛 দুধ চা</h3><p>স্পেশাল দুধ চা</p><b>২০ টাকা</b></div>
-<div class="card"><h3>🍷 রং চা</h3><p>কড়া লিকার</p><b>১০ টাকা</b></div>
-<div class="card"><h3>🍋 লেবু চা</h3><p>টক-মিষ্টি</p><b>১৫ টাকা</b></div>
-<div class="card"><h3>☕ মালাই চা</h3><p>স্পেশাল মালাই</p><b>৩০ টাকা</b></div>
+
+<div class="top">
+<h1>🍵 Chai Catch</h1>
+<p>Cha Ghor - Sylhet-or Shera Cha</p>
+<p><a href="tel:01775181072">📞 01775-181072</a></p>
+<a class="wa" href="https://wa.me/8801775181072">💬 WhatsApp Korun</a>
 </div>
-<div class="voice"><h2>🎙️ ভয়েসে অর্ডার করেন</h2><p>বলুন: "দুধ চা ২০ টাকা"</p><button>🎤 কথা কইয়া অর্ডার করেন</button><p>Powered by Twilio Voice + SMS</p></div>
+
+<div id="game">
+<div id="bar"><span>Score: <b id="score">0</b></span><span>❤️ <b id="lives">3</b></span><span>High: <b id="high">0</b></span></div>
+<div id="cup">☕</div>
+</div>
+
+<button id="start" onclick="startGame()">▶ START GAME</button>
+<div class="ctrl">
+<button onclick="moveCup(-45)">◀</button>
+<button onclick="moveCup(45)">▶</button>
+</div>
+
+<div class="info">
+<h3>🎮 How to Play</h3>
+<p>☕ Cup dan-bam koroin</p>
+<p>🍵 Chai dhorle +10 Point</p>
+<p>💣 Bomb dhorle -1 Life</p>
+<p>❤️ 3 Lives ase</p>
+</div>
+<p style="padding:10px">From Fenchuganj, Sylhet ❤️</p>
+
+<script>
+var score=0, lives=3, playing=false, cupX=170, timer=null;
+var high=localStorage.getItem('chaiHigh')||0;
+document.getElementById('high').innerText=high;
+var game=document.getElementById('game');
+var cupEl=document.getElementById('cup');
+
+function moveCup(d){
+  cupX=Math.max(0,Math.min(360,cupX+d));
+  cupEl.style.left=cupX+'px';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft') moveCup(-35);
+  if(e.key==='ArrowRight') moveCup(35);
+});
+game.addEventListener('touchmove',function(e){
+  e.preventDefault();
+  var r=game.getBoundingClientRect();
+  cupX=e.touches[0].clientX-r.left-28;
+  cupX=Math.max(0,Math.min(360,cupX));
+  cupEl.style.left=cupX+'px';
+},{passive:false});
+
+function startGame(){
+  score=0; lives=3; playing=true;
+  document.getElementById('score').innerText='0';
+  document.getElementById('lives').innerText='3';
+  document.getElementById('start').innerText='🔄 PLAY AGAIN';
+  var olds=document.querySelectorAll('.fall');
+  olds.forEach(function(x){x.remove();});
+  clearInterval(timer);
+  timer=setInterval(spawn,800);
+}
+function spawn(){
+  if(!playing) return;
+  var el=document.createElement('div');
+  var isBomb=Math.random()<0.25;
+  el.innerText=isBomb?'💣':'🍵';
+  el.className='fall';
+  var x=Math.floor(Math.random()*350);
+  el.style.left=x+'px';
+  el.style.top='50px';
+  game.appendChild(el);
+  var y=50;
+  var fall=setInterval(function(){
+    if(!playing){clearInterval(fall);el.remove();return;}
+    y+=5; el.style.top=y+'px';
+    var cupR=cupEl.getBoundingClientRect();
+    var r=el.getBoundingClientRect();
+    if(r.bottom>=cupR.top && r.top<=cupR.bottom && Math.abs(r.left-cupR.left)<55){
+      clearInterval(fall); el.remove();
+      if(isBomb){
+        lives--; document.getElementById('lives').innerText=lives;
+        if(lives<=0) gameOver();
+      } else {
+        score+=10; document.getElementById('score').innerText=score;
+        if(score>high){high=score; localStorage.setItem('chaiHigh',high); document.getElementById('high').innerText=high;}
+      }
+      return;
+    }
+    if(y>460){
+      clearInterval(fall); el.remove();
+      if(!isBomb){
+        lives--; document.getElementById('lives').innerText=lives;
+        if(lives<=0) gameOver();
+      }
+    }
+  },25);
+}
+function gameOver(){
+  playing=false; clearInterval(timer);
+  setTimeout(function(){alert('Game Over! Score: '+score);},100);
+}
+</script>
 </body>
 </html>
